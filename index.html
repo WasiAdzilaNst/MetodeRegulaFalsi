@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aplikasi edukasi dan kalkulator pencarian akar persamaan non-linear f(x) = 0 menggunakan Metode Regula Falsi (False Position) lengkap dengan tabel iterasi, grafik garis potong, dan inspektur berkas modular." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' https://cdn.tailwindcss.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" />
+  <title>Metode Regula Falsi — Kalkulator &amp; Visualisasi Akar f(x) = 0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style id="modular-style-css">
+    /* Gaya kustom tambahan (selaras dengan style.css modular) */
+    :root {
+      --bg-primary: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-formula: #EEF2FF;
+      --bg-card-alt: #F1F5F9;
+      --text-primary: #0F172A;
+      --accent-indigo: #2563EB;
+    }
+
+    html.dark {
+      --bg-primary: #0B1120;
+      --bg-surface: #111827;
+      --bg-formula: #1E293B;
+      --bg-card-alt: #172033;
+      --text-primary: #F1F5F9;
+      --accent-indigo: #3B82F6;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    .formula-surface {
+      background-color: var(--bg-formula);
+    }
+
+    .card-alt {
+      background-color: var(--bg-card-alt);
+    }
+
+    .canvas-plot {
+      width: 100%;
+      height: 360px;
+      display: block;
+      touch-action: none;
+    }
+
+    @media (min-width: 768px) {
+      .canvas-plot {
+        height: 410px;
+      }
+    }
+
+    /* Scrollbar tabel & kode yang rapi */
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(37, 99, 235, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+  <!-- Notifikasi Toast dalam Halaman (tanpa alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[calc(100vw-2rem)] pointer-events-none" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Bilah Navigasi Atas -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-mono font-bold text-base shrink-0 shadow-sm" aria-hidden="true">
+          x<sub>r</sub>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+            Metode Regula Falsi
+          </h1>
+          <p class="text-xs text-slate-600 dark:text-slate-400 truncate hidden sm:block">
+            Pencarian Akar Persamaan Non-Linear f(x) = 0 • Metode Numerik
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 shrink-0" aria-label="Navigasi Utama">
+        <a href="#kalkulator-section" class="hidden md:inline-flex items-center px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Kalkulator
+        </a>
+        <a href="#grafik-section" class="hidden md:inline-flex items-center px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Grafik
+        </a>
+        <a href="#tabel-section" class="hidden lg:inline-flex items-center px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Tabel Iterasi
+        </a>
+        <a href="#berkas-modular-section" class="inline-flex items-center px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 dark:bg-slate-800 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-slate-700 hover:bg-blue-100 dark:hover:bg-slate-700 transition-colors">
+          Berkas Kode
+        </a>
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          aria-label="Ganti mode gelap atau terang"
+          title="Ganti Mode Gelap / Terang"
+        >
+          <span id="theme-icon" class="text-sm font-mono font-semibold" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <!-- Hero / Ringkasan Konsep & Rumus Utama -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 mb-3">
+            <span>Metode Kurung (Bracketing Method)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
+            Hampiran Akar Fungsi Non-Linear dengan Garis Potong (Secant / False Position)
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Metode Regula Falsi memperkirakan akar persamaan <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">f(x) = 0</span> pada interval tertutup <span class="font-mono font-semibold">[a, b]</span> yang memenuhi syarat tanda berlawanan <span class="font-mono font-semibold">f(a) · f(b) &lt; 0</span>. Titik hampiran baru <span class="font-mono font-semibold">x<sub>r</sub></span> diperoleh dari perpotongan garis lurus yang menghubungkan <span class="font-mono">(a, f(a))</span> dan <span class="font-mono">(b, f(b))</span> terhadap sumbu-<span class="font-mono">x</span>.
+          </p>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">Polinomial &amp; Pangkat (^)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">Trigonometri (sin, cos, tan)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">Eksponensial &amp; Logaritma (exp, log, ln, sqrt)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">Konstanta pi &amp; e</span>
+        </div>
+      </div>
+
+      <!-- Panel Rumus Utama Regula Falsi -->
+      <div class="lg:col-span-5 formula-surface border border-indigo-200/90 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+              Rumus Utama Regula Falsi
+            </h3>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border border-indigo-200/70 dark:border-slate-700 font-mono">
+              f(x) = 0
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-100 dark:border-slate-800 overflow-x-auto">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                Bentuk Standar Interpolasi Linear
+              </p>
+              <div class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                x<sub>r</sub> = (a · f(b) − b · f(a)) / (f(b) − f(a))
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-100 dark:border-slate-800 overflow-x-auto">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                Bentuk Ekuivalen Stabil Numerik
+              </p>
+              <div class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                x<sub>r</sub> = b − (f(b) · (a − b)) / (f(a) − f(b))
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+          <strong>Aturan pembaruan interval:</strong> Jika <span class="font-mono">f(a)·f(x<sub>r</sub>) &lt; 0</span> maka <span class="font-mono">b ← x<sub>r</sub></span>; jika <span class="font-mono">f(a)·f(x<sub>r</sub>) &gt; 0</span> maka <span class="font-mono">a ← x<sub>r</sub></span>; jika <span class="font-mono">f(x<sub>r</sub>) = 0</span> maka akar eksak ditemukan.
+        </p>
+      </div>
+    </section>
+
+    <!-- Bagian Kalkulator & Ringkasan Langkah -->
+    <section id="kalkulator-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Form Parameter & Preset -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+            Parameter Perhitungan
+          </h2>
+          <button
+            id="reset-btn"
+            type="button"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Reset Default
+          </button>
+        </div>
+
+        <!-- Preset Contoh Soal Cepat -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+            Preset Contoh Soal Cepat
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-preset="0"
+              class="preset-btn text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">x^3 - 2*x - 5</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">a = 2, b = 3, ε = 0.0001</div>
+            </button>
+
+            <button
+              type="button"
+              data-preset="1"
+              class="preset-btn text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">cos(x) - x</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">a = 0, b = 1, ε = 0.0001</div>
+            </button>
+
+            <button
+              type="button"
+              data-preset="2"
+              class="preset-btn text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">exp(-x) - x</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">a = 0, b = 1, ε = 0.0001</div>
+            </button>
+
+            <button
+              type="button"
+              data-preset="3"
+              class="preset-btn text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">log(x) + x - 2</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">a = 1, b = 2, ε = 0.0001</div>
+            </button>
+          </div>
+        </div>
+
+        <form id="regula-falsi-form" class="space-y-4" novalidate>
+          <div>
+            <label for="func-input" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+              Persamaan Fungsi f(x)
+            </label>
+            <input
+              id="func-input"
+              name="func"
+              type="text"
+              value="x^3 - 2*x - 5"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Contoh: x^3 - 2*x - 5 atau cos(x) - x"
+              class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+              Mendukung <span class="font-mono">^</span>, <span class="font-mono">sin</span>, <span class="font-mono">cos</span>, <span class="font-mono">tan</span>, <span class="font-mono">exp</span>, <span class="font-mono">log</span>/<span class="font-mono">ln</span>, <span class="font-mono">sqrt</span>, <span class="font-mono">abs</span>, <span class="font-mono">pi</span>, <span class="font-mono">e</span>, serta <span class="font-mono">2x</span>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="bound-a" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                Batas Bawah (a)
+              </label>
+              <input
+                id="bound-a"
+                name="a"
+                type="text"
+                inputmode="decimal"
+                value="2"
+                class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="bound-b" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                Batas Atas (b)
+              </label>
+              <input
+                id="bound-b"
+                name="b"
+                type="text"
+                inputmode="decimal"
+                value="3"
+                class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="tolerance-input" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                Toleransi Galat (ε)
+              </label>
+              <input
+                id="tolerance-input"
+                name="tol"
+                type="text"
+                inputmode="decimal"
+                value="0.0001"
+                class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="max-iter-input" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                Maksimum Iterasi
+              </label>
+              <input
+                id="max-iter-input"
+                name="maxIter"
+                type="number"
+                min="1"
+                max="500"
+                step="1"
+                value="50"
+                class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+            <button
+              id="calculate-btn"
+              type="submit"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition-colors cursor-pointer"
+            >
+              <span>Hitung Akar f(x) = 0</span>
+            </button>
+            <button
+              id="copy-result-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              <span>Salin Hasil &amp; Tabel</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Status Validasi, Hasil Akar & Ringkasan Langkah -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Kotak Status Interval & Hasil -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div id="validation-banner" class="p-4 rounded-xl border text-sm leading-relaxed transition-colors" role="status">
+            <div class="font-bold" id="validation-title">Memuat status interval...</div>
+            <p class="mt-1 text-xs sm:text-sm" id="validation-message"></p>
+          </div>
+
+          <div id="result-metrics" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="card-alt rounded-xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Hampiran Akar (x<sub>r</sub>)
+              </div>
+              <div id="metric-root" class="mt-1.5 font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 break-all">
+                —
+              </div>
+            </div>
+
+            <div class="card-alt rounded-xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Nilai Fungsi f(x<sub>r</sub>)
+              </div>
+              <div id="metric-fxr" class="mt-1.5 font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 break-all">
+                —
+              </div>
+            </div>
+
+            <div class="card-alt rounded-xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Iterasi &amp; Galat Akhir
+              </div>
+              <div id="metric-iter-err" class="mt-1.5 font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                —
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Langkah Perhitungan Detail -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              Ringkasan Langkah Perhitungan
+            </h3>
+            <div class="flex items-center gap-2">
+              <label for="step-select" class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                Fokus Iterasi:
+              </label>
+              <select
+                id="step-select"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              ></select>
+            </div>
+          </div>
+
+          <div id="step-breakdown" class="formula-surface rounded-xl p-4 border border-indigo-200/80 dark:border-slate-700 space-y-2 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+            <p>Silakan masukkan fungsi dan interval valid untuk melihat rincian langkah.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grafik Interaktif Kurva f(x) & Garis Potong -->
+    <section id="grafik-section" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+            Grafik Kurva f(x) &amp; Garis Potong (False Position Line)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Garis putus-putus menghubungkan <span class="font-mono">(a, f(a))</span> dan <span class="font-mono">(b, f(b))</span> serta memotong sumbu-<span class="font-mono">x</span> di titik hampiran <span class="font-mono">x<sub>r</sub></span>. Seret grafik untuk menggeser (pan) atau gunakan tombol zoom.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="zoom-in-btn"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            title="Perbesar Grafik"
+          >
+            Zoom +
+          </button>
+          <button
+            id="zoom-out-btn"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            title="Perkecil Grafik"
+          >
+            Zoom −
+          </button>
+          <button
+            id="reset-view-btn"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            title="Reset Pandangan Grafik"
+          >
+            Reset Tampilan
+          </button>
+        </div>
+      </div>
+
+      <!-- Kontrol Langkah Iterasi pada Grafik -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl card-alt border border-slate-200/80 dark:border-slate-800">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+          <span>Visualisasi Iterasi:</span>
+          <span id="graph-iter-label" class="font-mono font-bold text-blue-700 dark:text-blue-300">Semua / Terakhir</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="prev-iter-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            ← Prev
+          </button>
+          <button
+            id="next-iter-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Next →
+          </button>
+          <button
+            id="all-iter-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+          >
+            Semua Garis
+          </button>
+        </div>
+      </div>
+
+      <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+        <canvas id="regula-falsi-canvas" class="canvas-plot" aria-label="Grafik kurva fungsi f(x) dan garis potong metode regula falsi"></canvas>
+      </div>
+
+      <!-- Legenda Grafik -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-700 dark:text-slate-300">
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-1 rounded-full bg-blue-600 inline-block"></span>
+          <span>Kurva f(x)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 border-t-2 border-dashed border-amber-500 inline-block"></span>
+          <span>Garis Potong (False Position Line)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-slate-700 dark:bg-slate-300 inline-block"></span>
+          <span>Titik Batas (a, f(a)) &amp; (b, f(b))</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+          <span>Titik Hampiran Akar (x<sub>r</sub>, 0) &amp; (x<sub>r</sub>, f(x<sub>r</sub>))</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Iterasi Lengkap -->
+    <section id="tabel-section" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+            Tabel Iterasi Lengkap
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Klik baris iterasi untuk menyorot garis potong dan titik hampiran tersebut pada grafik dan ringkasan langkah.
+          </p>
+        </div>
+        <span id="table-row-count" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 self-start sm:self-auto">
+          0 iterasi
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll rounded-xl border border-slate-200 dark:border-slate-800">
+        <table class="min-w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
+              <th class="py-3 px-3 whitespace-nowrap">Iter</th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">a</th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">b</th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">x<sub>r</sub></th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">f(a)</th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">f(b)</th>
+              <th class="py-3 px-3 whitespace-nowrap font-mono">f(x<sub>r</sub>)</th>
+              <th class="py-3 px-3 whitespace-nowrap">Galat Absolut</th>
+              <th class="py-3 px-3 whitespace-nowrap">Galat Relatif (%)</th>
+              <th class="py-3 px-3 whitespace-nowrap">Pembaruan Interval</th>
+            </tr>
+          </thead>
+          <tbody id="iteration-tbody" class="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono text-xs text-slate-800 dark:text-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel Inspeksi & Unduhan Berkas Modular -->
+    <section id="berkas-modular-section" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+            Inspektur &amp; Unduhan Berkas Modular
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Lihat atau unduh kode sumber terpisah (<span class="font-mono">index.html</span>, <span class="font-mono">style.css</span>, <span class="font-mono">app.js</span>, dan <span class="font-mono">vercel.json</span>) untuk repositori GitHub dan deployment Vercel.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="copy-file-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            Salin Berkas
+          </button>
+          <button
+            id="download-file-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+          >
+            Unduh Berkas
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Berkas -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3" role="tablist" aria-label="Daftar Berkas Modular">
+        <button type="button" role="tab" data-file-tab="index.html" aria-selected="true" class="file-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-blue-600 text-white transition-colors cursor-pointer">
+          index.html
+        </button>
+        <button type="button" role="tab" data-file-tab="style.css" aria-selected="false" class="file-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+          style.css
+        </button>
+        <button type="button" role="tab" data-file-tab="app.js" aria-selected="false" class="file-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+          app.js
+        </button>
+        <button type="button" role="tab" data-file-tab="vercel.json" aria-selected="false" class="file-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+          vercel.json
+        </button>
+      </div>
+
+      <pre id="file-code-viewer" class="custom-scroll rounded-xl bg-slate-950 text-slate-100 p-4 text-xs font-mono leading-relaxed overflow-x-auto max-h-[420px] border border-slate-800"></pre>
+    </section>
+  </main>
+
+  <footer class="mt-10 border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+      <p>Metode Regula Falsi • Kalkulator &amp; Visualisasi Numerik Persamaan Non-Linear f(x) = 0</p>
+      <p>Aman dari XSS &amp; CSP Ketat (Tanpa eval / new Function)</p>
+    </div>
+  </footer>
+
+  <!-- Logika Aplikasi (selaras dengan app.js modular) -->
+  <script id="modular-app-js">
+    (function () {
+      'use strict';
+
+      // Preset contoh soal cepat sesuai spesifikasi
+      const PRESETS = [
+        { expr: 'x^3 - 2*x - 5', a: '2', b: '3', tol: '0.0001', maxIter: '50' },
+        { expr: 'cos(x) - x', a: '0', b: '1', tol: '0.0001', maxIter: '50' },
+        { expr: 'exp(-x) - x', a: '0', b: '1', tol: '0.0001', maxIter: '50' },
+        { expr: 'log(x) + x - 2', a: '1', b: '2', tol: '0.0001', maxIter: '50' }
+      ];
+
+      // State aplikasi terpusat
+      const state = {
+        rows: [],
+        selectedIterIndex: -1, // -1 berarti tampilkan semua/terakhir
+        fxFn: null,
+        exprText: '',
+        a: 2,
+        b: 3,
+        tol: 0.0001,
+        maxIter: 50,
+        view: {
+          centerX: 2.5,
+          centerY: 0,
+          scaleX: 90,
+          scaleY: 22,
+          customView: false
+        },
+        activeFileTab: 'index.html'
+      };
+
+      // Elemen DOM
+      const els = {
+        themeBtn: document.getElementById('theme-toggle-btn'),
+        themeIcon: document.getElementById('theme-icon'),
+        form: document.getElementById('regula-falsi-form'),
+        funcInput: document.getElementById('func-input'),
+        boundA: document.getElementById('bound-a'),
+        boundB: document.getElementById('bound-b'),
+        tolInput: document.getElementById('tolerance-input'),
+        maxIterInput: document.getElementById('max-iter-input'),
+        resetBtn: document.getElementById('reset-btn'),
+        copyResultBtn: document.getElementById('copy-result-btn'),
+        banner: document.getElementById('validation-banner'),
+        bannerTitle: document.getElementById('validation-title'),
+        bannerMsg: document.getElementById('validation-message'),
+        metricRoot: document.getElementById('metric-root'),
+        metricFxr: document.getElementById('metric-fxr'),
+        metricIterErr: document.getElementById('metric-iter-err'),
+        stepSelect: document.getElementById('step-select'),
+        stepBreakdown: document.getElementById('step-breakdown'),
+        tbody: document.getElementById('iteration-tbody'),
+        rowCount: document.getElementById('table-row-count'),
+        canvas: document.getElementById('regula-falsi-canvas'),
+        graphIterLabel: document.getElementById('graph-iter-label'),
+        prevIterBtn: document.getElementById('prev-iter-btn'),
+        nextIterBtn: document.getElementById('next-iter-btn'),
+        allIterBtn: document.getElementById('all-iter-btn'),
+        zoomInBtn: document.getElementById('zoom-in-btn'),
+        zoomOutBtn: document.getElementById('zoom-out-btn'),
+        resetViewBtn: document.getElementById('reset-view-btn'),
+        fileTabs: Array.from(document.querySelectorAll('.file-tab-btn')),
+        fileViewer: document.getElementById('file-code-viewer'),
+        copyFileBtn: document.getElementById('copy-file-btn'),
+        downloadFileBtn: document.getElementById('download-file-btn'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      // Tampilkan notifikasi toast aman tanpa HTML dinamis
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        const isSuccess = type !== 'error';
+        toast.className = [
+          'px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-200',
+          isSuccess
+            ? 'bg-emerald-50 dark:bg-emerald-950/95 text-emerald-900 dark:text-emerald-100 border-emerald-300 dark:border-emerald-700'
+            : 'bg-amber-50 dark:bg-amber-950/95 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700'
+        ].join(' ');
+        toast.textContent = String(message);
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(function () {
+          toast.classList.add('opacity-0');
+          setTimeout(function () {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+            }
+          }, 220);
+        }, 3000);
+      }
+
+      // Salin teks ke clipboard menggunakan fallback aman execCommand + Clipboard API
+      function copyTextSafe(text, successLabel) {
+        if (!text) return;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast(successLabel || 'Berhasil disalin ke papan klip.');
+        } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              showToast(successLabel || 'Berhasil disalin ke papan klip.');
+            },
+            function () {
+              showToast('Gagal menyalin secara otomatis di lingkungan ini.', 'error');
+            }
+          );
+        } else {
+          showToast('Gagal menyalin secara otomatis.', 'error');
+        }
+      }
+
+      // Inisialisasi tema gelap/terang
+      function applyTheme(isDark) {
+        const html = document.documentElement;
+        if (isDark) {
+          html.classList.add('dark');
+          els.themeIcon.textContent = '☀️';
+        } else {
+          html.classList.remove('dark');
+          els.themeIcon.textContent = '🌙';
+        }
+        try {
+          localStorage.setItem('rf_theme', isDark ? 'dark' : 'light');
+        } catch (e) {
+          // Abaikan bila storage diblokir
+        }
+        drawGraph();
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('rf_theme');
+        } catch (e) {
+          saved = null;
+        }
+        if (saved === 'dark') {
+          applyTheme(true);
+        } else if (saved === 'light') {
+          applyTheme(false);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          applyTheme(prefersDark);
+        }
+      }
+
+      /* =========================================================================
+         PARSER & EVALUATOR EKSPRESI MATEMATIKA MURNI (TANPA EVAL / NEW FUNCTION)
+         Mendukung: +, -, *, /, ^, tanda kurung, perkalian implisit (2x, (x+1)(x-2),
+         2sin(x)), konstanta pi dan e, serta fungsi sin, cos, tan, asin, acos,
+         atan, sinh, cosh, tanh, exp, log, ln, sqrt, cbrt, abs.
+         ========================================================================= */
+      const FUNCTIONS = {
+        sin: function (v) { return Math.sin(v); },
+        cos: function (v) { return Math.cos(v); },
+        tan: function (v) { return Math.tan(v); },
+        asin: function (v) { return Math.asin(v); },
+        acos: function (v) { return Math.acos(v); },
+        atan: function (v) { return Math.atan(v); },
+        sinh: function (v) { return Math.sinh(v); },
+        cosh: function (v) { return Math.cosh(v); },
+        tanh: function (v) { return Math.tanh(v); },
+        exp: function (v) { return Math.exp(v); },
+        log: function (v) { return Math.log(v); },
+        ln: function (v) { return Math.log(v); },
+        sqrt: function (v) { return Math.sqrt(v); },
+        cbrt: function (v) { return Math.cbrt(v); },
+        abs: function (v) { return Math.abs(v); }
+      };
+
+      function tokenizeExpression(rawInput) {
+        const str = String(rawInput || '').trim();
+        if (!str) {
+          throw new Error('Persamaan fungsi f(x) tidak boleh kosong.');
+        }
+
+        const rawTokens = [];
+        let i = 0;
+
+        while (i < str.length) {
+          const ch = str[i];
+          if (/\s/.test(ch)) {
+            i += 1;
+            continue;
+          }
+
+          // Angka (termasuk desimal & notasi ilmiah misal 1e-5)
+          if (/[0-9.]/.test(ch)) {
+            let numStr = '';
+            let dotCount = 0;
+            while (i < str.length && /[0-9.]/.test(str[i])) {
+              if (str[i] === '.') dotCount += 1;
+              if (dotCount > 1) {
+                throw new Error('Format angka desimal tidak valid di dekat "' + numStr + str[i] + '".');
+              }
+              numStr += str[i];
+              i += 1;
+            }
+            if (i < str.length && (str[i] === 'e' || str[i] === 'E') && (i + 1 < str.length) && /[0-9+\-]/.test(str[i + 1])) {
+              const nextChar = str[i + 1];
+              const afterNext = i + 2 < str.length ? str[i + 2] : '';
+              // Pastikan bukan variabel 'e' diikuti ekspresi
+              if (/[0-9]/.test(nextChar) || (/[+\-]/.test(nextChar) && /[0-9]/.test(afterNext))) {
+                numStr += str[i];
+                i += 1;
+                if (str[i] === '+' || str[i] === '-') {
+                  numStr += str[i];
+                  i += 1;
+                }
+                while (i < str.length && /[0-9]/.test(str[i])) {
+                  numStr += str[i];
+                  i += 1;
+                }
+              }
+            }
+            const val = Number(numStr);
+            if (!Number.isFinite(val)) {
+              throw new Error('Nilai numerik tidak valid: "' + numStr + '".');
+            }
+            rawTokens.push({ type: 'num', value: val });
+            continue;
+          }
+
+          // Huruf / identifier (variabel x, konstanta pi/e, nama fungsi)
+          if (/[a-zA-Z_]/.test(ch)) {
+            let ident = '';
+            while (i < str.length && /[a-zA-Z0-9_]/.test(str[i])) {
+              ident += str[i];
+              i += 1;
+            }
+            const lower = ident.toLowerCase();
+            if (lower === 'x') {
+              rawTokens.push({ type: 'var', value: 'x' });
+            } else if (lower === 'pi') {
+              rawTokens.push({ type: 'const', value: Math.PI });
+            } else if (lower === 'e') {
+              rawTokens.push({ type: 'const', value: Math.E });
+            } else if (Object.prototype.hasOwnProperty.call(FUNCTIONS, lower)) {
+              rawTokens.push({ type: 'func', value: lower });
+            } else {
+              throw new Error('Identifier atau fungsi tidak dikenali: "' + ident + '". Gunakan variabel x atau fungsi matematika yang didukung.');
+            }
+            continue;
+          }
+
+          if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^') {
+            rawTokens.push({ type: 'op', value: ch });
+            i += 1;
+            continue;
+          }
+
+          if (ch === '(') {
+            rawTokens.push({ type: 'lparen', value: '(' });
+            i += 1;
+            continue;
+          }
+
+          if (ch === ')') {
+            rawTokens.push({ type: 'rparen', value: ')' });
+            i += 1;
+            continue;
+          }
+
+          throw new Error('Karakter tidak valid dalam persamaan: "' + ch + '".');
+        }
+
+        // Sisipkan operator perkalian implisit '*' jika diperlukan, misal 2x, 2(x+1), (x+1)(x-2), x sin(x)
+        const tokens = [];
+        for (let k = 0; k < rawTokens.length; k += 1) {
+          const curr = rawTokens[k];
+          if (k > 0) {
+            const prev = rawTokens[k - 1];
+            const prevEndsValue = prev.type === 'num' || prev.type === 'var' || prev.type === 'const' || prev.type === 'rparen';
+            const currStartsValue = curr.type === 'num' || curr.type === 'var' || curr.type === 'const' || curr.type === 'lparen' || curr.type === 'func';
+            if (prevEndsValue && currStartsValue) {
+              tokens.push({ type: 'op', value: '*' });
+            }
+          }
+          tokens.push(curr);
+        }
+
+        return tokens;
+      }
+
+      // Konversi infix ke Reverse Polish Notation (Shunting-Yard)
+      function compileToRPN(tokens) {
+        const output = [];
+        const stack = [];
+        const precedence = {
+          'u+': 4,
+          'u-': 4,
+          '^': 3,
+          '*': 2,
+          '/': 2,
+          '+': 1,
+          '-': 1
+        };
+        const rightAssociative = {
+          '^': true,
+          'u+': true,
+          'u-': true
+        };
+
+        let prevType = 'start';
+        for (let i = 0; i < tokens.length; i += 1) {
+          const tok = tokens[i];
+
+          if (tok.type === 'num' || tok.type === 'var' || tok.type === 'const') {
+            output.push(tok);
+            prevType = 'operand';
+          } else if (tok.type === 'func') {
+            stack.push(tok);
+            prevType = 'func';
+          } else if (tok.type === 'lparen') {
+            stack.push(tok);
+            prevType = 'lparen';
+          } else if (tok.type === 'rparen') {
+            let foundLeft = false;
+            while (stack.length > 0) {
+              const top = stack.pop();
+              if (top.type === 'lparen') {
+                foundLeft = true;
+                break;
+              }
+              output.push(top);
+            }
+            if (!foundLeft) {
+              throw new Error('Tanda kurung tutup ")" tidak memiliki pasangan "(" yang sesuai.');
+            }
+            if (stack.length > 0 && stack[stack.length - 1].type === 'func') {
+              output.push(stack.pop());
+            }
+            prevType = 'operand';
+          } else if (tok.type === 'op') {
+            let opSymbol = tok.value;
+            if ((opSymbol === '+' || opSymbol === '-') && (prevType === 'start' || prevType === 'op' || prevType === 'lparen' || prevType === 'func')) {
+              opSymbol = opSymbol === '-' ? 'u-' : 'u+';
+            }
+
+            while (stack.length > 0) {
+              const top = stack[stack.length - 1];
+              if (top.type === 'lparen') break;
+              const topSym = top.type === 'func' ? 'func' : top.value;
+              const topPrec = top.type === 'func' ? 5 : (precedence[topSym] || 0);
+              const currPrec = precedence[opSymbol] || 0;
+              const shouldPop = rightAssociative[opSymbol] ? topPrec > currPrec : topPrec >= currPrec;
+              if (shouldPop) {
+                output.push(stack.pop());
+              } else {
+                break;
+              }
+            }
+            stack.push({ type: 'op', value: opSymbol });
+            prevType = 'op';
+          }
+        }
+
+        while (stack.length > 0) {
+          const top = stack.pop();
+          if (top.type === 'lparen' || top.type === 'rparen') {
+            throw new Error('Tanda kurung dalam persamaan tidak seimbang.');
+          }
+          output.push(top);
+        }
+
+        if (output.length === 0) {
+          throw new Error('Ekspresi persamaan tidak lengkap.');
+        }
+
+        return output;
+      }
+
+      function evaluateRPN(rpn, xVal) {
+        const evalStack = [];
+        for (let i = 0; i < rpn.length; i += 1) {
+          const tok = rpn[i];
+          if (tok.type === 'num' || tok.type === 'const') {
+            evalStack.push(tok.value);
+          } else if (tok.type === 'var') {
+            evalStack.push(xVal);
+          } else if (tok.type === 'func') {
+            if (evalStack.length < 1) {
+              throw new Error('Argumen fungsi "' + tok.value + '" tidak mencukupi.');
+            }
+            const arg = evalStack.pop();
+            const fn = FUNCTIONS[tok.value];
+            evalStack.push(fn(arg));
+          } else if (tok.type === 'op') {
+            if (tok.value === 'u-') {
+              if (evalStack.length < 1) throw new Error('Operator minus tidak valid.');
+              evalStack.push(-evalStack.pop());
+            } else if (tok.value === 'u+') {
+              if (evalStack.length < 1) throw new Error('Operator plus tidak valid.');
+              evalStack.push(+evalStack.pop());
+            } else {
+              if (evalStack.length < 2) {
+                throw new Error('Sintaks operator "' + tok.value + '" tidak lengkap.');
+              }
+              const right = evalStack.pop();
+              const left = evalStack.pop();
+              let res = NaN;
+              if (tok.value === '+') res = left + right;
+              else if (tok.value === '-') res = left - right;
+              else if (tok.value === '*') res = left * right;
+              else if (tok.value === '/') {
+                if (right === 0) return NaN;
+                res = left / right;
+              } else if (tok.value === '^') {
+                res = Math.pow(left, right);
+              }
+              evalStack.push(res);
+            }
+          }
+        }
+
+        if (evalStack.length !== 1) {
+          throw new Error('Persamaan fungsi tidak valid atau ada operator yang kurang.');
+        }
+        return evalStack[0];
+      }
+
+      function compileFunction(exprString) {
+        const tokens = tokenizeExpression(exprString);
+        const rpn = compileToRPN(tokens);
+        return function (x) {
+          if (typeof x !== 'number' || !Number.isFinite(x)) return NaN;
+          try {
+            const out = evaluateRPN(rpn, x);
+            return typeof out === 'number' && Number.isFinite(out) ? out : NaN;
+          } catch (e) {
+            return NaN;
+          }
+        };
+      }
+
+      // Pemformatan angka yang rapi dan konsisten
+      function fmtNum(val, decimals) {
+        const d = typeof decimals === 'number' ? decimals : 6;
+        if (typeof val !== 'number' || !Number.isFinite(val)) return 'NaN';
+        if (Math.abs(val) > 0 && (Math.abs(val) < 1e-5 || Math.abs(val) >= 1e7)) {
+          return val.toExponential(Math.max(3, Math.min(6, d)));
+        }
+        const fixed = Number(val.toFixed(d));
+        return Object.is(fixed, -0) ? '0' : String(fixed);
+      }
+
+      function fmtHigh(val) {
+        if (typeof val !== 'number' || !Number.isFinite(val)) return 'NaN';
+        return val.toPrecision(8);
+      }
+
+      // Perhitungan utama Metode Regula Falsi
+      function solveRegulaFalsi(fn, aInit, bInit, tol, maxIter) {
+        const rows = [];
+        let a = aInit;
+        let b = bInit;
+        let fa = fn(a);
+        let fb = fn(b);
+
+        if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
+          return {
+            status: 'invalid_eval',
+            title: 'Evaluasi Fungsi Tidak Terdefinisi pada Batas',
+            message: 'Nilai f(a) atau f(b) menghasilkan NaN/tak-hingga. Periksa domain fungsi (misal log(x) memerlukan x > 0 atau akar genap memerlukan argumen >= 0).',
+            rows: []
+          };
+        }
+
+        if (Math.abs(fa) === 0) {
+          return {
+            status: 'exact_a',
+            title: 'Akar Ditemukan Langsung di Batas Bawah a',
+            message: 'f(a) = 0, sehingga x = ' + fmtHigh(a) + ' sudah merupakan akar persamaan f(x) = 0.',
+            root: a,
+            fxr: fa,
+            converged: true,
+            rows: []
+          };
+        }
+
+        if (Math.abs(fb) === 0) {
+          return {
+            status: 'exact_b',
+            title: 'Akar Ditemukan Langsung di Batas Atas b',
+            message: 'f(b) = 0, sehingga x = ' + fmtHigh(b) + ' sudah merupakan akar persamaan f(x) = 0.',
+            root: b,
+            fxr: fb,
+            converged: true,
+            rows: []
+          };
+        }
+
+        if (fa * fb > 0) {
+          return {
+            status: 'no_sign_change',
+            title: 'Syarat Tanda Berlawanan f(a) · f(b) < 0 Belum Terpenuhi',
+            message: 'Diperoleh f(a) = ' + fmtNum(fa, 6) + ' dan f(b) = ' + fmtNum(fb, 6) + ' (memiliki tanda yang sama, f(a)·f(b) > 0). Interval [' + fmtNum(a, 4) + ', ' + fmtNum(b, 4) + '] belum tentu mengurung akar tunggal. Geser batas a atau b hingga f(a) dan f(b) berlawanan tanda.',
+            rows: []
+          };
+        }
+
+        let prevXr = null;
+        let converged = false;
+        let stopReason = 'Batas maksimum iterasi tercapai.';
+
+        for (let iter = 1; iter <= maxIter; iter += 1) {
+          const denom = fb - fa;
+          if (!Number.isFinite(denom) || denom === 0) {
+            stopReason = 'Penyebut f(b) − f(a) bernilai nol atau tidak berhingga.';
+            break;
+          }
+
+          // Rumus ekuivalen stabil numerik: xr = b - (fb * (a - b)) / (fa - fb)
+          const xr = b - (fb * (a - b)) / (fa - fb);
+          const fxr = fn(xr);
+
+          if (!Number.isFinite(xr) || !Number.isFinite(fxr)) {
+            stopReason = 'Nilai x_r atau f(x_r) tidak terdefinisi pada iterasi ke-' + iter + '.';
+            break;
+          }
+
+          const absErr = prevXr === null ? null : Math.abs(xr - prevXr);
+          const relErrPct = prevXr === null || Math.abs(xr) === 0 ? null : (Math.abs(xr - prevXr) / Math.abs(xr)) * 100;
+
+          let updateDesc = '';
+          let nextA = a;
+          let nextB = b;
+          const product = fa * fxr;
+
+          if (Math.abs(fxr) === 0) {
+            updateDesc = 'Akar eksak f(x_r) = 0';
+          } else if (product < 0) {
+            nextB = xr;
+            updateDesc = 'b ← x_r (karena f(a)·f(x_r) < 0)';
+          } else {
+            nextA = xr;
+            updateDesc = 'a ← x_r (karena f(a)·f(x_r) > 0)';
+          }
+
+          rows.push({
+            iter: iter,
+            a: a,
+            b: b,
+            xr: xr,
+            fa: fa,
+            fb: fb,
+            fxr: fxr,
+            absErr: absErr,
+            relErrPct: relErrPct,
+            updateDesc: updateDesc
+          });
+
+          const meetsTol = (absErr !== null && absErr <= tol) || Math.abs(fxr) === 0;
+          if (meetsTol) {
+            converged = true;
+            stopReason = Math.abs(fxr) === 0
+              ? 'Akar eksak ditemukan (f(x_r) = 0).'
+              : 'Konvergen: |x_r(baru) − x_r(lama)| ≤ ' + tol + '.';
+            break;
+          }
+
+          prevXr = xr;
+          a = nextA;
+          b = nextB;
+          fa = fn(a);
+          fb = fn(b);
+
+          if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
+            stopReason = 'Evaluasi fungsi pada interval baru tidak terdefinisi.';
+            break;
+          }
+        }
+
+        const lastRow = rows[rows.length - 1];
+        return {
+          status: converged ? 'converged' : 'max_iter',
+          title: converged ? 'Konvergensi Terpenuhi' : 'Selesai dengan Batas Iterasi',
+          message: stopReason,
+          root: lastRow ? lastRow.xr : NaN,
+          fxr: lastRow ? lastRow.fxr : NaN,
+          converged: converged,
+          rows: rows
+        };
+      }
+
+      function setBannerStyle(variant) {
+        els.banner.className = 'p-4 rounded-xl border text-sm leading-relaxed transition-colors ';
+        if (variant === 'success') {
+          els.banner.className += 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100';
+        } else if (variant === 'warning') {
+          els.banner.className += 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100';
+        } else {
+          els.banner.className += 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-100';
+        }
+      }
+
+      function renderStepBreakdown() {
+        els.stepBreakdown.textContent = '';
+
+        if (!state.rows.length) {
+          const p = document.createElement('p');
+          p.textContent = 'Belum ada data iterasi untuk ditampilkan. Pastikan interval mengurung akar f(a)·f(b) < 0.';
+          els.stepBreakdown.appendChild(p);
+          return;
+        }
+
+        const idx = state.selectedIterIndex >= 0 && state.selectedIterIndex < state.rows.length
+          ? state.selectedIterIndex
+          : state.rows.length - 1;
+        const r = state.rows[idx];
+
+        const lines = [
+          'Iterasi ke-' + r.iter + ' pada interval [' + fmtNum(r.a, 6) + ', ' + fmtNum(r.b, 6) + ']',
+          'f(a) = f(' + fmtNum(r.a, 6) + ') = ' + fmtHigh(r.fa),
+          'f(b) = f(' + fmtNum(r.b, 6) + ') = ' + fmtHigh(r.fb),
+          'x_r  = (' + fmtNum(r.a, 6) + ' · ' + fmtNum(r.fb, 6) + ' − ' + fmtNum(r.b, 6) + ' · ' + fmtNum(r.fa, 6) + ') / (' + fmtNum(r.fb, 6) + ' − ' + fmtNum(r.fa, 6) + ') = ' + fmtHigh(r.xr),
+          'f(x_r) = ' + fmtHigh(r.fxr),
+          'Galat absolut = ' + (r.absErr === null ? '— (iterasi awal)' : fmtHigh(r.absErr)) + ' | Galat relatif = ' + (r.relErrPct === null ? '—' : fmtNum(r.relErrPct, 5) + '%'),
+          'Pembaruan batas: ' + r.updateDesc
+        ];
+
+        lines.forEach(function (line) {
+          const div = document.createElement('div');
+          div.textContent = line;
+          els.stepBreakdown.appendChild(div);
+        });
+      }
+
+      function renderTable() {
+        els.tbody.textContent = '';
+        els.rowCount.textContent = state.rows.length + (state.rows.length === 1 ? ' iterasi' : ' iterasi');
+
+        if (!state.rows.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 10;
+          td.className = 'py-6 px-4 text-center font-sans text-slate-500 dark:text-slate-400';
+          td.textContent = 'Tidak ada baris iterasi. Masukkan persamaan dan interval yang memenuhi f(a) · f(b) < 0.';
+          tr.appendChild(td);
+          els.tbody.appendChild(tr);
+          return;
+        }
+
+        state.rows.forEach(function (r, idx) {
+          const tr = document.createElement('tr');
+          const isSelected = state.selectedIterIndex === idx;
+          tr.className = [
+            'transition-colors cursor-pointer',
+            isSelected
+              ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          ].join(' ');
+
+          const cells = [
+            String(r.iter),
+            fmtNum(r.a, 6),
+            fmtNum(r.b, 6),
+            fmtNum(r.xr, 6),
+            fmtNum(r.fa, 6),
+            fmtNum(r.fb, 6),
+            fmtNum(r.fxr, 6),
+            r.absErr === null ? '—' : fmtNum(r.absErr, 6),
+            r.relErrPct === null ? '—' : fmtNum(r.relErrPct, 4) + '%',
+            r.updateDesc
+          ];
+
+          cells.forEach(function (val, cIdx) {
+            const td = document.createElement('td');
+            td.className = 'py-2.5 px-3 whitespace-nowrap ' + (cIdx === 9 ? 'font-sans' : '');
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          tr.addEventListener('click', function () {
+            state.selectedIterIndex = idx;
+            syncStepSelect();
+            renderTable();
+            renderStepBreakdown();
+            updateGraphLabel();
+            drawGraph();
+          });
+
+          els.tbody.appendChild(tr);
+        });
+      }
+
+      function syncStepSelect() {
+        els.stepSelect.textContent = '';
+        if (!state.rows.length) {
+          const opt = document.createElement('option');
+          opt.value = '-1';
+          opt.textContent = '—';
+          els.stepSelect.appendChild(opt);
+          return;
+        }
+        state.rows.forEach(function (r, idx) {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = 'Iterasi ' + r.iter;
+          if (state.selectedIterIndex === idx || (state.selectedIterIndex === -1 && idx === state.rows.length - 1)) {
+            opt.selected = true;
+          }
+          els.stepSelect.appendChild(opt);
+        });
+      }
+
+      function updateGraphLabel() {
+        if (!state.rows.length) {
+          els.graphIterLabel.textContent = 'Tidak ada iterasi';
+          return;
+        }
+        if (state.selectedIterIndex < 0) {
+          els.graphIterLabel.textContent = 'Semua Garis (1..' + state.rows.length + ')';
+        } else {
+          const r = state.rows[state.selectedIterIndex];
+          els.graphIterLabel.textContent = 'Iterasi ' + r.iter + ' / ' + state.rows.length;
+        }
+      }
+
+      function autoFitView() {
+        if (state.view.customView) return;
+        const span = Math.max(0.8, Math.abs(state.b - state.a));
+        const padX = span * 0.45;
+        const minX = Math.min(state.a, state.b) - padX;
+        const maxX = Math.max(state.a, state.b) + padX;
+        state.view.centerX = (minX + maxX) / 2;
+
+        let minY = -2;
+        let maxY = 2;
+        if (typeof state.fxFn === 'function') {
+          const samples = 80;
+          const vals = [0];
+          for (let i = 0; i <= samples; i += 1) {
+            const x = minX + ((maxX - minX) * i) / samples;
+            const y = state.fxFn(x);
+            if (Number.isFinite(y) && Math.abs(y) < 1000) {
+              vals.push(y);
+            }
+          }
+          minY = Math.min.apply(null, vals);
+          maxY = Math.max.apply(null, vals);
+          if (Math.abs(maxY - minY) < 1e-6) {
+            minY -= 2;
+            maxY += 2;
+          }
+        }
+        const padY = (maxY - minY) * 0.2;
+        state.view.centerY = (minY + maxY) / 2;
+
+        const rect = els.canvas.getBoundingClientRect();
+        const w = Math.max(260, rect.width || 600);
+        const h = Math.max(220, rect.height || 360);
+        state.view.scaleX = w / Math.max(0.2, maxX - minX);
+        state.view.scaleY = h / Math.max(0.2, (maxY - minY) + 2 * padY);
+      }
+
+      function resizeCanvas() {
+        const rect = els.canvas.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        els.canvas.width = Math.floor(w * dpr);
+        els.canvas.height = Math.floor(h * dpr);
+        const ctx = els.canvas.getContext('2d');
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawGraph() {
+        resizeCanvas();
+        const ctx = els.canvas.getContext('2d');
+        if (!ctx) return;
+
+        const rect = els.canvas.getBoundingClientRect();
+        const width = Math.max(240, rect.width);
+        const height = Math.max(200, rect.height);
+        const isDark = document.documentElement.classList.contains('dark');
+
+        // Bersihkan latar canvas
+        ctx.fillStyle = isDark ? '#020617' : '#F8FAFC';
+        ctx.fillRect(0, 0, width, height);
+
+        const sx = state.view.scaleX;
+        const sy = state.view.scaleY;
+        const cx = state.view.centerX;
+        const cy = state.view.centerY;
+
+        function toScreenX(x) {
+          return width / 2 + (x - cx) * sx;
+        }
+
+        function toScreenY(y) {
+          return height / 2 - (y - cy) * sy;
+        }
+
+        function toWorldX(px) {
+          return cx + (px - width / 2) / sx;
+        }
+
+        // Grid halus
+        const xMinWorld = toWorldX(0);
+        const xMaxWorld = toWorldX(width);
+        const rawStep = 80 / Math.max(1e-4, sx);
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / mag;
+        const gridStep = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(15, 23, 42, 0.07)';
+        const startGridX = Math.floor(xMinWorld / gridStep) * gridStep;
+        for (let gx = startGridX; gx <= xMaxWorld; gx += gridStep) {
+          const px = toScreenX(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, height);
+          ctx.stroke();
+        }
+
+        const yMaxWorld = cy + (height / 2) / sy;
+        const yMinWorld = cy - (height / 2) / sy;
+        const startGridY = Math.floor(yMinWorld / gridStep) * gridStep;
+        for (let gy = startGridY; gy <= yMaxWorld; gy += gridStep) {
+          const py = toScreenY(gy);
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(width, py);
+          ctx.stroke();
+        }
+
+        // Sumbu X dan Sumbu Y
+        const axisX = toScreenY(0);
+        const axisY = toScreenX(0);
+        ctx.strokeStyle = isDark ? 'rgba(226, 232, 240, 0.45)' : 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 1.5;
+
+        if (axisX >= 0 && axisX <= height) {
+          ctx.beginPath();
+          ctx.moveTo(0, axisX);
+          ctx.lineTo(width, axisX);
+          ctx.stroke();
+        }
+        if (axisY >= 0 && axisY <= width) {
+          ctx.beginPath();
+          ctx.moveTo(axisY, 0);
+          ctx.lineTo(axisY, height);
+          ctx.stroke();
+        }
+
+        // Label angka pada sumbu
+        ctx.fillStyle = isDark ? '#94A3B8' : '#475569';
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const labelYPos = axisX >= 14 && axisX <= height - 6 ? axisX + 13 : height - 6;
+        for (let gx = startGridX; gx <= xMaxWorld; gx += gridStep) {
+          if (Math.abs(gx) < gridStep * 1e-4) continue;
+          const px = toScreenX(gx);
+          ctx.fillText(fmtNum(gx, 3), px + 3, labelYPos);
+        }
+
+        // Gambar kurva f(x)
+        if (typeof state.fxFn === 'function') {
+          ctx.strokeStyle = isDark ? '#60A5FA' : '#2563EB';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          let started = false;
+          const stepPx = 2;
+          for (let px = 0; px <= width; px += stepPx) {
+            const wx = toWorldX(px);
+            const wy = state.fxFn(wx);
+            if (!Number.isFinite(wy) || Math.abs(wy) > 1e6) {
+              started = false;
+              continue;
+            }
+            const py = toScreenY(wy);
+            if (py < -height * 2 || py > height * 3) {
+              started = false;
+              continue;
+            }
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Gambar garis potong (false position line) dan titik hampiran
+        if (state.rows.length > 0) {
+          const activeIdx = state.selectedIterIndex >= 0 && state.selectedIterIndex < state.rows.length
+            ? state.selectedIterIndex
+            : state.rows.length - 1;
+
+          const indicesToDraw = state.selectedIterIndex < 0
+            ? state.rows.map(function (_, i) { return i; })
+            : [activeIdx];
+
+          indicesToDraw.forEach(function (idx) {
+            const r = state.rows[idx];
+            const isFocus = idx === activeIdx;
+            const ax = toScreenX(r.a);
+            const ay = toScreenY(r.fa);
+            const bx = toScreenX(r.b);
+            const by = toScreenY(r.fb);
+            const xrx = toScreenX(r.xr);
+            const xry = toScreenY(r.fxr);
+            const rootAxisY = toScreenY(0);
+
+            // Garis potong menghubungkan (a, f(a)) dan (b, f(b))
+            ctx.save();
+            ctx.setLineDash(isFocus ? [6, 4] : [3, 5]);
+            ctx.lineWidth = isFocus ? 2 : 1.15;
+            ctx.strokeStyle = isFocus
+              ? (isDark ? '#FBBF24' : '#D97706')
+              : (isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(217, 119, 6, 0.32)');
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+            ctx.restore();
+
+            // Garis bantu vertikal dari x_r ke f(x_r)
+            if (isFocus) {
+              ctx.save();
+              ctx.setLineDash([2, 3]);
+              ctx.lineWidth = 1.2;
+              ctx.strokeStyle = isDark ? '#34D399' : '#059669';
+              ctx.beginPath();
+              ctx.moveTo(xrx, rootAxisY);
+              ctx.lineTo(xrx, xry);
+              ctx.stroke();
+              ctx.restore();
+
+              // Titik batas (a, f(a)) dan (b, f(b))
+              ctx.fillStyle = isDark ? '#E2E8F0' : '#1E293B';
+              ctx.beginPath();
+              ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+              ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Titik hampiran pada sumbu-x (x_r, 0)
+              ctx.fillStyle = isDark ? '#34D399' : '#059669';
+              ctx.beginPath();
+              ctx.arc(xrx, rootAxisY, 5.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Label titik x_r
+              ctx.fillStyle = isDark ? '#6EE7B7' : '#047857';
+              ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.fillText('xr=' + fmtNum(r.xr, 4), xrx + 7, rootAxisY - 7);
+            }
+          });
+        }
+      }
+
+      // Interaksi pan (mouse & touch) pada canvas
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      function startDrag(clientX, clientY) {
+        isDragging = true;
+        lastPointerX = clientX;
+        lastPointerY = clientY;
+        state.view.customView = true;
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - lastPointerX;
+        const dy = clientY - lastPointerY;
+        lastPointerX = clientX;
+        lastPointerY = clientY;
+        state.view.centerX -= dx / state.view.scaleX;
+        state.view.centerY += dy / state.view.scaleY;
+        drawGraph();
+      }
+
+      function endDrag() {
+        isDragging = false;
+      }
+
+      els.canvas.addEventListener('mousedown', function (e) {
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', function (e) {
+        moveDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', endDrag);
+
+      els.canvas.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length === 1) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      els.canvas.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length === 1) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      els.canvas.addEventListener('touchend', endDrag);
+
+      // Jalankan perhitungan dan perbarui seluruh UI
+      function runCalculation(resetCamera) {
+        const expr = els.funcInput.value.trim();
+        const aVal = Number(els.boundA.value);
+        const bVal = Number(els.boundB.value);
+        const tolVal = Number(els.tolInput.value);
+        const maxIterVal = parseInt(els.maxIterInput.value, 10);
+
+        state.exprText = expr;
+        state.a = aVal;
+        state.b = bVal;
+        state.tol = tolVal;
+        state.maxIter = Number.isFinite(maxIterVal) ? maxIterVal : 50;
+
+        let compiled = null;
+        try {
+          compiled = compileFunction(expr);
+        } catch (err) {
+          state.fxFn = null;
+          state.rows = [];
+          state.selectedIterIndex = -1;
+          setBannerStyle('error');
+          els.bannerTitle.textContent = 'Sintaks Persamaan f(x) Belum Valid';
+          els.bannerMsg.textContent = err && err.message ? err.message : 'Periksa kembali penulisan fungsi.';
+          els.metricRoot.textContent = '—';
+          els.metricFxr.textContent = '—';
+          els.metricIterErr.textContent = '—';
+          syncStepSelect();
+          renderTable();
+          renderStepBreakdown();
+          updateGraphLabel();
+          drawGraph();
+          return;
+        }
+
+        state.fxFn = compiled;
+
+        if (!Number.isFinite(aVal) || !Number.isFinite(bVal)) {
+          state.rows = [];
+          state.selectedIterIndex = -1;
+          setBannerStyle('error');
+          els.bannerTitle.textContent = 'Batas Interval Tidak Valid';
+          els.bannerMsg.textContent = 'Masukkan angka yang valid untuk batas bawah a dan batas atas b.';
+          els.metricRoot.textContent = '—';
+          els.metricFxr.textContent = '—';
+          els.metricIterErr.textContent = '—';
+          syncStepSelect();
+          renderTable();
+          renderStepBreakdown();
+          updateGraphLabel();
+          drawGraph();
+          return;
+        }
+
+        if (aVal >= bVal) {
+          state.rows = [];
+          state.selectedIterIndex = -1;
+          setBannerStyle('warning');
+          els.bannerTitle.textContent = 'Urutan Batas Interval Perlu Diperhatikan';
+          els.bannerMsg.textContent = 'Sebaiknya batas bawah a lebih kecil dari batas atas b (a < b). Saat ini a = ' + aVal + ' dan b = ' + bVal + '.';
+          els.metricRoot.textContent = '—';
+          els.metricFxr.textContent = '—';
+          els.metricIterErr.textContent = '—';
+          syncStepSelect();
+          renderTable();
+          renderStepBreakdown();
+          updateGraphLabel();
+          drawGraph();
+          return;
+        }
+
+        if (!Number.isFinite(tolVal) || tolVal <= 0) {
+          state.rows = [];
+          state.selectedIterIndex = -1;
+          setBannerStyle('error');
+          els.bannerTitle.textContent = 'Toleransi Galat (ε) Harus Positif';
+          els.bannerMsg.textContent = 'Masukkan nilai toleransi galat lebih besar dari 0, misalnya 0.0001.';
+          els.metricRoot.textContent = '—';
+          els.metricFxr.textContent = '—';
+          els.metricIterErr.textContent = '—';
+          syncStepSelect();
+          renderTable();
+          renderStepBreakdown();
+          updateGraphLabel();
+          drawGraph();
+          return;
+        }
+
+        const safeMaxIter = Math.max(1, Math.min(500, state.maxIter));
+        const outcome = solveRegulaFalsi(compiled, aVal, bVal, tolVal, safeMaxIter);
+
+        state.rows = outcome.rows || [];
+        state.selectedIterIndex = -1;
+
+        if (outcome.status === 'converged' || outcome.status === 'exact_a' || outcome.status === 'exact_b') {
+          setBannerStyle('success');
+        } else if (outcome.status === 'no_sign_change' || outcome.status === 'max_iter') {
+          setBannerStyle('warning');
+        } else {
+          setBannerStyle('error');
+        }
+
+        els.bannerTitle.textContent = outcome.title;
+        els.bannerMsg.textContent = outcome.message;
+
+        if (typeof outcome.root === 'number' && Number.isFinite(outcome.root)) {
+          els.metricRoot.textContent = fmtHigh(outcome.root);
+          els.metricFxr.textContent = fmtHigh(outcome.fxr);
+          const last = state.rows.length > 0 ? state.rows[state.rows.length - 1] : null;
+          const errText = last && last.absErr !== null ? '|Δx| = ' + fmtNum(last.absErr, 6) : 'Iterasi = ' + state.rows.length;
+          els.metricIterErr.textContent = (state.rows.length || 0) + ' iter • ' + errText;
+        } else {
+          els.metricRoot.textContent = '—';
+          els.metricFxr.textContent = '—';
+          els.metricIterErr.textContent = '—';
+        }
+
+        if (resetCamera) {
+          state.view.customView = false;
+        }
+        autoFitView();
+        syncStepSelect();
+        renderTable();
+        renderStepBreakdown();
+        updateGraphLabel();
+        drawGraph();
+      }
+
+      // Format hasil & tabel iterasi menjadi teks rapi untuk disalin
+      function buildSummaryCopyText() {
+        const lines = [
+          '=== HASIL PERHITUNGAN METODE REGULA FALSI ===',
+          'Fungsi f(x) : ' + state.exprText,
+          'Interval [a,b]: [' + state.a + ', ' + state.b + ']',
+          'Toleransi (ε): ' + state.tol,
+          'Maks Iterasi : ' + state.maxIter,
+          'Akar (x_r)   : ' + els.metricRoot.textContent,
+          'f(x_r)       : ' + els.metricFxr.textContent,
+          ''
+        ];
+
+        if (state.rows.length > 0) {
+          lines.push('Iter | a | b | x_r | f(a) | f(b) | f(x_r) | Galat Abs | Pembaruan');
+          state.rows.forEach(function (r) {
+            lines.push([
+              r.iter,
+              fmtNum(r.a, 6),
+              fmtNum(r.b, 6),
+              fmtNum(r.xr, 6),
+              fmtNum(r.fa, 6),
+              fmtNum(r.fb, 6),
+              fmtNum(r.fxr, 6),
+              r.absErr === null ? '-' : fmtNum(r.absErr, 6),
+              r.updateDesc
+            ].join(' | '));
+          });
+        }
+        return lines.join('\n');
+      }
+
+      // Konten lengkap berkas modular untuk inspeksi dan unduhan
+      function getModularFilesMap() {
+        const styleCssContent = [
+          '/* style.css — Gaya kustom Metode Regula Falsi */',
+          ':root {',
+          '  --bg-primary: #F8FAFC;',
+          '  --bg-surface: #FFFFFF;',
+          '  --bg-formula: #EEF2FF;',
+          '  --bg-card-alt: #F1F5F9;',
+          '  --text-primary: #0F172A;',
+          '  --accent-indigo: #2563EB;',
+          '}',
+          '',
+          'html.dark {',
+          '  --bg-primary: #0B1120;',
+          '  --bg-surface: #111827;',
+          '  --bg-formula: #1E293B;',
+          '  --bg-card-alt: #172033;',
+          '  --text-primary: #F1F5F9;',
+          '  --accent-indigo: #3B82F6;',
+          '}',
+          '',
+          'body {',
+          '  background-color: var(--bg-primary);',
+          '  color: var(--text-primary);',
+          '  overflow-x: hidden;',
+          '}',
+          '',
+          '.formula-surface {',
+          '  background-color: var(--bg-formula);',
+          '}',
+          '',
+          '.card-alt {',
+          '  background-color: var(--bg-card-alt);',
+          '}',
+          '',
+          '.canvas-plot {',
+          '  width: 100%;',
+          '  height: 360px;',
+          '  display: block;',
+          '  touch-action: none;',
+          '}',
+          '',
+          '@media (min-width: 768px) {',
+          '  .canvas-plot {',
+          '    height: 410px;',
+          '  }',
+          '}'
+        ].join('\n');
+
+        const vercelJsonContent = JSON.stringify({
+          version: 2,
+          headers: [
+            {
+              source: '/(.*)',
+              headers: [
+                {
+                  key: 'Content-Security-Policy',
+                  value: "default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' https://cdn.tailwindcss.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';"
+                },
+                {
+                  key: 'X-Frame-Options',
+                  value: 'DENY'
+                },
+                {
+                  key: 'X-Content-Type-Options',
+                  value: 'nosniff'
+                },
+                {
+                  key: 'Strict-Transport-Security',
+                  value: 'max-age=31536000; includeSubDomains; preload'
+                },
+                {
+                  key: 'Referrer-Policy',
+                  value: 'strict-origin-when-cross-origin'
+                },
+                {
+                  key: 'Permissions-Policy',
+                  value: 'camera=(), microphone=(), geolocation=()'
+                },
+                {
+                  key: 'Cross-Origin-Opener-Policy',
+                  value: 'same-origin'
+                },
+                {
+                  key: 'Cross-Origin-Resource-Policy',
+                  value: 'same-origin'
+                },
+                {
+                  key: 'X-Powered-By',
+                  value: ''
+                },
+                {
+                  key: 'Server',
+                  value: ''
+                }
+              ]
+            }
+          ]
+        }, null, 2);
+
+        const appJsEl = document.getElementById('modular-app-js');
+        const appJsRaw = appJsEl ? appJsEl.textContent.trim() : '';
+
+        const indexHtmlStandalone = [
+          '<!DOCTYPE html>',
+          '<html lang="id" class="scroll-smooth">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          '  <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' https://cdn.tailwindcss.com; style-src \'self\' https://cdn.tailwindcss.com; img-src \'self\' data:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; frame-ancestors \'none\'; form-action \'self\';" />',
+          '  <title>Metode Regula Falsi — Kalkulator &amp; Visualisasi Akar f(x) = 0</title>',
+          '  <script src="https://cdn.tailwindcss.com"></script>',
+          '  <link rel="stylesheet" href="./style.css" />',
+          '</head>',
+          '<body class="min-h-screen antialiased transition-colors duration-200">',
+          '  <!-- Lihat struktur lengkap pada berkas repositori utama -->',
+          '  <div id="app-root"></div>',
+          '  <script src="./app.js" defer></script>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        return {
+          'index.html': indexHtmlStandalone,
+          'style.css': styleCssContent,
+          'app.js': appJsRaw,
+          'vercel.json': vercelJsonContent
+        };
+      }
+
+      function renderFileViewer() {
+        const filesMap = getModularFilesMap();
+        const activeName = state.activeFileTab;
+        els.fileViewer.textContent = filesMap[activeName] || '';
+
+        els.fileTabs.forEach(function (btn) {
+          const isSelected = btn.getAttribute('data-file-tab') === activeName;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.className = [
+            'file-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold transition-colors cursor-pointer',
+            isSelected
+              ? 'bg-blue-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          ].join(' ');
+        });
+      }
+
+      function downloadCurrentFile() {
+        const filesMap = getModularFilesMap();
+        const name = state.activeFileTab;
+        const content = filesMap[name] || '';
+        const mime = name.endsWith('.json')
+          ? 'application/json;charset=utf-8'
+          : name.endsWith('.css')
+            ? 'text/css;charset=utf-8'
+            : name.endsWith('.js')
+              ? 'application/javascript;charset=utf-8'
+              : 'text/html;charset=utf-8';
+
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+        showToast('Mengunduh berkas ' + name + '.');
+      }
+
+      // Pasang event listener
+      els.themeBtn.addEventListener('click', function () {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(!isDark);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const idx = parseInt(btn.getAttribute('data-preset'), 10);
+          const preset = PRESETS[idx];
+          if (!preset) return;
+          els.funcInput.value = preset.expr;
+          els.boundA.value = preset.a;
+          els.boundB.value = preset.b;
+          els.tolInput.value = preset.tol;
+          els.maxIterInput.value = preset.maxIter;
+          runCalculation(true);
+          showToast('Preset "' + preset.expr + '" dimuat.');
+        });
+      });
+
+      els.resetBtn.addEventListener('click', function () {
+        const def = PRESETS[0];
+        els.funcInput.value = def.expr;
+        els.boundA.value = def.a;
+        els.boundB.value = def.b;
+        els.tolInput.value = def.tol;
+        els.maxIterInput.value = def.maxIter;
+        runCalculation(true);
+        showToast('Parameter dikembalikan ke nilai default.');
+      });
+
+      els.form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runCalculation(true);
+      });
+
+      els.copyResultBtn.addEventListener('click', function () {
+        copyTextSafe(buildSummaryCopyText(), 'Ringkasan hasil & tabel iterasi disalin.');
+      });
+
+      els.stepSelect.addEventListener('change', function () {
+        const val = parseInt(els.stepSelect.value, 10);
+        if (Number.isFinite(val) && val >= 0 && val < state.rows.length) {
+          state.selectedIterIndex = val;
+          renderTable();
+          renderStepBreakdown();
+          updateGraphLabel();
+          drawGraph();
+        }
+      });
+
+      els.prevIterBtn.addEventListener('click', function () {
+        if (!state.rows.length) return;
+        if (state.selectedIterIndex < 0) {
+          state.selectedIterIndex = state.rows.length - 1;
+        } else if (state.selectedIterIndex > 0) {
+          state.selectedIterIndex -= 1;
+        }
+        syncStepSelect();
+        renderTable();
+        renderStepBreakdown();
+        updateGraphLabel();
+        drawGraph();
+      });
+
+      els.nextIterBtn.addEventListener('click', function () {
+        if (!state.rows.length) return;
+        if (state.selectedIterIndex < 0) {
+          state.selectedIterIndex = 0;
+        } else if (state.selectedIterIndex < state.rows.length - 1) {
+          state.selectedIterIndex += 1;
+        }
+        syncStepSelect();
+        renderTable();
+        renderStepBreakdown();
+        updateGraphLabel();
+        drawGraph();
+      });
+
+      els.allIterBtn.addEventListener('click', function () {
+        state.selectedIterIndex = -1;
+        syncStepSelect();
+        renderTable();
+        renderStepBreakdown();
+        updateGraphLabel();
+        drawGraph();
+      });
+
+      els.zoomInBtn.addEventListener('click', function () {
+        state.view.customView = true;
+        state.view.scaleX *= 1.25;
+        state.view.scaleY *= 1.25;
+        drawGraph();
+      });
+
+      els.zoomOutBtn.addEventListener('click', function () {
+        state.view.customView = true;
+        state.view.scaleX = Math.max(4, state.view.scaleX / 1.25);
+        state.view.scaleY = Math.max(2, state.view.scaleY / 1.25);
+        drawGraph();
+      });
+
+      els.resetViewBtn.addEventListener('click', function () {
+        state.view.customView = false;
+        autoFitView();
+        drawGraph();
+      });
+
+      els.fileTabs.forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          const targetFile = tabBtn.getAttribute('data-file-tab');
+          if (targetFile) {
+            state.activeFileTab = targetFile;
+            renderFileViewer();
+          }
+        });
+      });
+
+      els.copyFileBtn.addEventListener('click', function () {
+        const filesMap = getModularFilesMap();
+        copyTextSafe(filesMap[state.activeFileTab] || '', 'Isi berkas ' + state.activeFileTab + ' disalin.');
+      });
+
+      els.downloadFileBtn.addEventListener('click', downloadCurrentFile);
+
+      window.addEventListener('resize', function () {
+        if (!state.view.customView) {
+          autoFitView();
+        }
+        drawGraph();
+      });
+
+      // Jalankan inisialisasi saat halaman siap
+      window.addEventListener('DOMContentLoaded', function () {
+        initTheme();
+        renderFileViewer();
+        runCalculation(true);
+      });
+    })();
+  </script>
+</body>
+</html>
